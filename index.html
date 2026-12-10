@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<meta name="description" content="A 30-day trading psychology workbook with daily scorecards, journals and tools. Works offline.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="30-Day Discipline">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>JJ Trades™ 30-Day Trader Discipline Challenge</title>
+<style>
+:root{--bg:#f7f4ea;--card:#fff;--ink:#1b1b1b;--mute:#5f5f5f;--navy:#14213d;--gold:#b8962e;--gold2:#7a5c0f;--line:#ddd5bd;--ok:#2f7d4f;--mid:#c58b1b;--bad:#b4443a;--soft:#f1ead2;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1524;--card:#18203a;--ink:#ece8da;--mute:#a7a69b;--navy:#e9dcae;--gold:#d4b04a;--gold2:#d4b04a;--line:#2c3656;--ok:#5fc08a;--mid:#e0a93b;--bad:#e0786d;--soft:#222c4c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1524;--card:#18203a;--ink:#ece8da;--mute:#a7a69b;--navy:#e9dcae;--gold:#d4b04a;--gold2:#d4b04a;--line:#2c3656;--ok:#5fc08a;--mid:#e0a93b;--bad:#e0786d;--soft:#222c4c;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Georgia,"Times New Roman",serif}
+.w{max-width:860px;margin:0 auto;padding:0 18px 60px}
+h1,h2,h3{font-family:Georgia,serif;color:var(--navy);line-height:1.2;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+header{padding:26px 0 8px}
+.brand{color:var(--gold);font-weight:bold;font-size:1.05rem;letter-spacing:.5px}
+h1{font-size:clamp(1.9rem,6vw,2.9rem);margin:4px 0 6px}
+.tag{color:var(--mute);font-style:italic;margin:0}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0;border-bottom:2px solid var(--gold);padding-bottom:10px}
+nav button{background:none;border:1px solid transparent;border-radius:999px;padding:7px 15px;cursor:pointer;font-family:system-ui,sans-serif;font-size:.9rem;color:var(--mute)}
+nav button[aria-current="page"]{background:var(--navy);color:var(--bg);font-weight:600}
+nav button:focus-visible,.day:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:14px 0}
+.sans{font-family:system-ui,sans-serif}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:1.9rem;color:var(--gold2);line-height:1.1}.stat span{font:.82rem system-ui,sans-serif;color:var(--mute)}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.path{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin:12px 0}
+.day{aspect-ratio:1;border:2px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font:600 1rem system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.day small{font-weight:400;font-size:.7rem;color:var(--mute)}
+.day.ok{background:var(--ok);border-color:var(--ok);color:#fff}.day.ok small{color:#fff}
+.day.mid{background:var(--mid);border-color:var(--mid);color:#1b1b1b}.day.mid small{color:#1b1b1b}
+.day.bad{background:var(--bad);border-color:var(--bad);color:#fff}.day.bad small{color:#fff}
+.day.cur{border-color:var(--navy);box-shadow:0 0 0 3px var(--gold)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font:.8rem system-ui,sans-serif;color:var(--mute)}.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.wk{font:600 .85rem system-ui,sans-serif;color:var(--gold2)}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--gold2);flex:none;margin-top:2px}
+.score{display:flex;align-items:baseline;gap:10px;margin-top:12px}.score b{font-size:2.4rem;color:var(--navy);font-family:Georgia,serif}
+label.q{display:block;font-weight:bold;margin:16px 0 4px}
+textarea{width:100%;min-height:74px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
+input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.btn{background:var(--navy);color:var(--bg);border:0;border-radius:8px;padding:10px 18px;cursor:pointer;font:600 .95rem system-ui,sans-serif}
+.btn.alt{background:none;color:var(--navy);border:1px solid var(--navy)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:16px}
+.goal{border-left:4px solid var(--gold);padding:2px 0 2px 12px;font-weight:bold;color:var(--navy);margin:14px 0}
+.note{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:.85rem/1.45 system-ui,sans-serif;color:var(--mute)}
+.rng{display:grid;grid-template-columns:1fr 150px 34px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rng input{accent-color:var(--gold2)}
+.steps{counter-reset:s;list-style:none;padding:0}.steps li{counter-increment:s;display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#1b1b1b;font:700 .9rem system-ui,sans-serif;display:grid;place-items:center}
+.steps li.on{background:var(--soft)}
+.big{font:700 3rem Georgia,serif;color:var(--navy);text-align:center}
+.rule{display:flex;gap:14px;align-items:center;border:2px solid var(--navy);border-radius:10px;padding:12px;margin:10px 0}.rule span{font:700 1.8rem Georgia,serif;color:var(--gold);min-width:2.2rem;text-align:center}
+.cert{border:6px double var(--gold);padding:40px 18px;text-align:center;border-radius:6px}
+.hide{display:none}
+@media print{nav,.btn,header .btn{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:520px){.rng{grid-template-columns:1fr 34px}.rng input{grid-column:1/-1;grid-row:2}}
+</style></head><body><div class="w">
+<header><div class="brand">JJ Trades™</div><h1>The 30-Day Trader Discipline Challenge</h1><p class="tag">Process over P&amp;L. Your progress saves on this device.</p><p><button class="btn hide" id="inst">Install the app</button></p>
+<nav id="nav" aria-label="Sections"></nav></header>
+<main id="app"></main>
+<p class="note" style="margin-top:30px">Educational use only. This is not financial advice. Trading involves substantial risk of loss. Follow your trading plan, personal risk limits and prop-firm rules.</p>
+</div>
+<script>
+const EX=[["Write why you started trading and what financial independence means to you.","Write three reasons to become a disciplined trader that have nothing to do with money."],["Identify your emotional triggers: FOMO, greed, frustration, boredom, fear.","Record every moment you are tempted to break your rules."],["Review your last 10 trades, focusing on decisions rather than profits or losses.","Identify three mistakes you repeat."],["Write what happens emotionally after a losing trade.","After a loss, pause and assess your emotional state before considering another trade."],["Define your personal quality setup.","Do not trade unless it meets your documented criteria."],["Separate identity from performance.","Say out loud: “A losing trade does not make me a losing trader.”"],["Complete your first weekly self-assessment.","Review the week without judging yourself. Pick one behavior to improve."],
+["Create a written post-loss routine.","Follow it after every losing trade."],["Study your revenge-trading patterns.","No re-entry after a loss without a fresh, valid setup and a completed reset."],["Practice patience through observation.","Watch the market for a full session without forcing an entry."],["Identify what greed looks like in your behavior.","Respect your predetermined exit rather than extending a trade impulsively."],["Practice accepting missed opportunities.","Deliberately let one non-qualifying setup pass."],["Set a personal daily stop-trading rule.","Stop when your loss limit or emotional stop condition is reached."],["Review your emotional progress.","Identify your biggest improvement and remaining weakness."],
+["Write what losing a funded account means to you emotionally.","Separate the financial consequence from your identity."],["Review your firm’s drawdown and risk rules.","Write your personal limits before the session."],["Create a backup plan for losing an account.","Write how you will respond without impulsively buying another evaluation."],["Practice trading without watching running P&L.","Focus on setup quality and execution."],["Define a successful trading day.","Record process wins, even if red or no trades."],["Review your best five trades.","Identify the behaviors that made them successful."],["Complete your weekly assessment.","Is confidence becoming less dependent on account balances?"],
+["Create your ideal pre-market routine.","Complete it before opening your charts."],["Review your highest-quality setups.","Trade only your documented model or observe."],["Practice accepting missed opportunities.","Do not enter late just because price moved without you."],["Review your winning-trade psychology.","Does winning make you aggressive or overconfident?"],["Practice ending the day without needing another trade.","Stop when your plan says to stop."],["Review your entire month’s journal.","Identify your three strongest behavioral improvements."],["Complete your final weekly assessment.","Compare your current habits with Day 1."]];
+const WK=[["Week 1: Awareness Before Action","Understand your emotions before trying to control them."],["Week 2: Emotional Control and Breaking the Cycle","Your emotions are allowed to show up. They are not allowed to make your trading decisions."],["Week 3: Prop-Firm Psychology and Confidence","Stop treating every funded account like it is your last opportunity."],["Week 4: Consistency, Patience, and Long-Term Thinking","Become the trader who can repeat good decisions."]];
+const JQ=[["What emotions did I experience today?","What triggered those emotions?","Did I follow my trading plan?","Did I feel pressured to make money?","What is one thing I handled well?","What would I do differently tomorrow?"],["Did I feel an urge to recover a loss?","Did I ever trade out of frustration?","Did I chase a move?","Did I take profits according to my plan?","Did I recognize when I needed to stop?","Was I comfortable finishing a session without a trade?"],["Did I feel afraid of losing my funded account?","Did that fear change my entries or exits?","Was I trading to meet a financial goal?","Did I respect my firm’s rules?","What would I do if I lost my account tomorrow?","Am I becoming more confident in my process?"],["Did I complete my pre-market routine before opening charts?","Did I trade only my documented model?","Did I enter late or chase a move?","Did a win change my behavior?","Did I stop when my plan said stop?","Was I fully present with my family after the session?","One thing I’m proud of today:"]];
+const SC=["Completed my pre-market routine.","Waited for a quality setup.","Followed my entry criteria.","Respected my stop and risk limits.","Avoided FOMO and impulsive entries.","Did not revenge trade.","Followed my exit plan.","Stopped when my rules required it.","Recorded my trades and emotions.","Separated my P&L from my self-worth."];
+const AS=[["I recognized my emotional triggers.","I followed my trading criteria.","I avoided chasing opportunities.","I separated my emotions from my P&L.","I honestly evaluated my mistakes."],["I controlled revenge-trading impulses.","I avoided chasing the market.","I respected my predetermined exits.","I stopped when my rules required it.","I demonstrated patience."],["I respected my prop-firm rules.","I avoided trading out of financial pressure.","I accepted that losses are part of trading.","I focused on execution instead of account balance.","I demonstrated confidence in my trading model."],["I completed my pre-market routine consistently.","I traded only my documented model.","I accepted missed trades without chasing.","I stayed disciplined after winning trades.","I stopped trading when my plan required it.","I kept healthy boundaries between trading and family life."]];
+const GOALS=["Awareness, not perfection.","Prove you can experience a losing trade without letting it dictate your next decision.","Confidence should come from your ability to execute, not from the number of funded accounts you have.","Build a routine that survives losing streaks, winning streaks, missed trades, and unpredictable markets."];
+const RULES=[["No revenge trading.","I will never use another trade to emotionally recover from a previous loss."],["No chasing.","If I miss an entry, I miss an entry. I will not chase price."],["No financial desperation.","I will not force trades because I need money or want to reach a payout."],["No emotional account decisions.","I will not purchase additional evaluations or increase risk to recover a loss."],["No compromising my model.","I will wait for my actual setup, even if that means taking zero trades."]];
+const MAN=["I am not here to chase money; I am here to execute a repeatable process.","I do not owe the market a trade.","Protecting my capital is more important than chasing another opportunity.","Missing a trade is not losing money.","A losing trade does not define my ability or potential.","I will never revenge trade to make myself feel better.","I will not allow greed to turn a good trading day into a bad one.","I will respect my stop loss, even when doing so is uncomfortable.","I will not force trades to meet a daily, weekly, or monthly financial goal.","I will not let the fear of losing a funded account control my decisions.","I will trust my trading model and wait for quality setups.","I will measure my success by consistency, discipline, and execution rather than daily P&L.","I will accept that some days the best trade is no trade.","I will treat myself with the same patience I would give another trader who is learning.","I will not allow one bad session to become a bad week.","I am building a skill, not chasing a quick paycheck.","My family is my reason for pursuing this goal, not a reason to put unnecessary pressure on myself.","I will celebrate progress without becoming overconfident.","I will learn from mistakes without repeatedly punishing myself for them.","I am committed to becoming a disciplined trader, even when the market makes that difficult."];
+const RESET=[["Stop.","Step away from the mouse and keyboard."],["Breathe.","Take five slow breaths."],["Identify.","Was the loss a valid setup or a mistake?"],["Evaluate.","Am I calm enough to assess another opportunity objectively?"],["Decide.","Continue only if your rules permit it and a genuinely valid setup appears; otherwise end the session."]];
+const LAB=["Why I trade","My trading model in one sentence","Biggest emotional challenge","What I want different in 30 days"];
+let S={name:"",days:{},wk:{},d30:{},cur:1,manRead:""};
+try{const r=localStorage.getItem("jj30");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+let view="journey",tmr=null,rs=0;
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function save(){try{localStorage.setItem("jj30",JSON.stringify(S))}catch(e){}}
+const D=n=>S.days[n]||(S.days[n]={sc:Array(10).fill(false),j:{},done:false});
+const pts=n=>(S.days[n]?S.days[n].sc.filter(Boolean).length:0);
+const cls=n=>{const d=S.days[n];if(!d||!d.done)return"";const p=pts(n);return p>=9?"ok":p>=7?"mid":"bad"};
+const wkOf=n=>Math.min(3,Math.floor((n-1)/7));
+const doneN=()=>Object.keys(S.days).filter(n=>S.days[n].done).length;
+function streak(){let s=0;for(let i=30;i>=1;i--){if(S.days[i]&&S.days[i].done)s++;else if(s>0)break}return s}
+function avg(){const a=Object.keys(S.days).filter(n=>S.days[n].done).map(pts);return a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):"–"}
+const NAV=[["journey","Journey"],["day","Today’s practice"],["tools","Tools"],["rules","Rules and manifesto"],["cert","Certificate"]];
+function nav(){$("#nav").innerHTML=NAV.map(([k,l])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}>${l}</button>`).join("")+`<button data-v="theme" aria-label="Switch light and dark theme">Theme</button>`}
+function render(){nav();clearInterval(tmr);({journey,day,tools,rules,cert})[view]();window.scrollTo(0,0)}
+function journey(){const n=doneN(),pct=Math.round(n/30*100);
+$("#app").innerHTML=`<div class="stats"><div class="stat"><b>${n}/30</b><span>days completed</span></div><div class="stat"><b>${avg()}</b><span>average score out of 10</span></div><div class="stat"><b>${streak()}</b><span>day streak</span></div></div>
+<div class="card"><div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+<div class="path">${Array.from({length:30},(_,i)=>i+1).map(i=>`<button class="day ${cls(i)} ${i===S.cur?"cur":""}" data-day="${i}" aria-label="Day ${i}${S.days[i]&&S.days[i].done?`, score ${pts(i)} of 10`:""}">${i}<small>${S.days[i]&&S.days[i].done?pts(i)+"/10":""}</small></button>`).join("")}</div>
+<div class="key"><span><i style="background:var(--ok)"></i>9 to 10</span><span><i style="background:var(--mid)"></i>7 to 8</span><span><i style="background:var(--bad)"></i>0 to 6</span></div></div>
+<div class="card"><h2>Your starting point</h2><p class="sans" style="color:var(--mute);margin:4px 0 0">Answer these on Day 0. You will compare them to Day 30.</p>
+<label class="q">Your name</label><input type="text" id="nm" value="${esc(S.name)}">
+${LAB.map((l,i)=>`<label class="q">${l}</label><textarea data-d0="${i}">${esc((S.d30.start||{})[i]||"")}</textarea>`).join("")}</div>
+<div class="row"><button class="btn" data-day="${S.cur}">Open Day ${S.cur}</button></div>`;
+$("#nm").oninput=e=>{S.name=e.target.value;save()};
+document.querySelectorAll("[data-d0]").forEach(t=>t.oninput=()=>{S.d30.start=S.d30.start||{};S.d30.start[t.dataset.d0]=t.value;save()})}
+function day(){const n=S.cur,w=wkOf(n),d=D(n),p=pts(n);
+let h=`<div class="row" style="margin:0"><button class="btn alt" data-go="-1" ${n<2?"disabled":""}>Previous</button><b class="sans">Day ${n} of 30</b><button class="btn alt" data-go="1" ${n>29?"disabled":""}>Next</button></div>`;
+if(n<=28){h+=`<div class="card"><div class="wk">${WK[w][0]}</div><p style="margin:2px 0 10px;font-style:italic;color:var(--mute)">${WK[w][1]}</p><h2>${esc(EX[n-1][0])}</h2><p class="goal">Challenge: ${esc(EX[n-1][1])}</p></div>`}
+else if(n==29){const t=[0,1,2,3].map(i=>(S.wk[i]||[]).reduce((a,b)=>a+b,0));h+=`<div class="card"><h2>Day 29: Review your 30 days</h2><p>Read your journal entries and assessments. Look for patterns without judging yourself.</p><p class="sans">Weekly assessment totals: ${t.map((v,i)=>`Week ${i+1}: <b>${v}/${i<3?25:30}</b>`).join(", ")}.</p>${["Five biggest behavioral improvements","Three remaining weaknesses","Emotion that showed up most","Rule I broke most","Rule I kept best"].map((q,i)=>`<label class="q">${q}</label><textarea data-r="${i}">${esc((S.d30.rev||{})[i]||"")}</textarea>`).join("")}</div>`}
+else{h+=`<div class="card"><h2>Day 30: Manifesto and discipline plan</h2><p>Turn what you learned into standards you can keep for the next 90 days.</p>${["I am a trader who…","I will no longer…","I will always…","When I feel the urge to break my rules, I will…","The reason I keep going is…","My If I Slip plan: stop for the session, write what happened, identify the trigger, return tomorrow with no punishment."].map((q,i)=>`<label class="q">${q}</label><textarea data-m="${i}">${esc((S.d30.man||{})[i]||"")}</textarea>`).join("")}</div>`}
+h+=`<div class="card"><h2>Daily discipline scorecard</h2>${SC.map((s,i)=>`<label class="chk"><input type="checkbox" data-sc="${i}" ${d.sc[i]?"checked":""}><span>${s}</span></label>`).join("")}<div class="score sans"><b id="pt">${p}/10</b><span id="lv">${lvl(p)}</span></div><p class="note">Your score measures process, not profit. A low score is information, not a reason to punish yourself.</p></div>`;
+const jq=JQ[w];h+=`<div class="card"><h2>Daily journal</h2>${jq.map((q,i)=>`<label class="q">${q}</label><textarea data-j="${i}">${esc(d.j[i]||"")}</textarea>`).join("")}</div>`;
+if(n%7==0&&n<=28){const a=AS[w],v=S.wk[w]||(S.wk[w]=a.map(()=>3));h+=`<div class="card"><h2>Weekly self-assessment</h2>${a.map((q,i)=>`<div class="rng"><span>${q}</span><input type="range" min="1" max="5" value="${v[i]}" data-as="${i}" aria-label="${q}"><b class="sans" id="av${i}">${v[i]}</b></div>`).join("")}<div class="score sans"><b id="at">${v.reduce((x,y)=>x+y,0)}/${a.length*5}</b></div><p class="goal">Goal: ${GOALS[w]}</p></div>`}
+h+=`<div class="row"><button class="btn" id="fin">${d.done?"Marked complete (undo)":"Complete Day "+n}</button></div>`;
+$("#app").innerHTML=h;
+document.querySelectorAll("[data-sc]").forEach(c=>c.onchange=()=>{d.sc[c.dataset.sc]=c.checked;const q=pts(n);$("#pt").textContent=q+"/10";$("#lv").textContent=lvl(q);save()});
+document.querySelectorAll("[data-j]").forEach(t=>t.oninput=()=>{d.j[t.dataset.j]=t.value;save()});
+document.querySelectorAll("[data-r]").forEach(t=>t.oninput=()=>{S.d30.rev=S.d30.rev||{};S.d30.rev[t.dataset.r]=t.value;save()});
+document.querySelectorAll("[data-m]").forEach(t=>t.oninput=()=>{S.d30.man=S.d30.man||{};S.d30.man[t.dataset.m]=t.value;save()});
+document.querySelectorAll("[data-as]").forEach(r=>r.oninput=()=>{const v=S.wk[w];v[r.dataset.as]=+r.value;$("#av"+r.dataset.as).textContent=r.value;$("#at").textContent=v.reduce((x,y)=>x+y,0)+"/"+v.length*5;save()});
+$("#fin").onclick=()=>{d.done=!d.done;save();if(d.done&&n<30)S.cur=n+1;save();view=d.done&&n==30?"cert":"journey";render()};
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{S.cur+=+b.dataset.go;save();render()})}
+const lvl=p=>p>=9?"Excellent process discipline":p>=7?"Good execution, room to improve":p>=5?"Inconsistent behavior":"Significant breakdown in discipline";
+function tools(){rs=0;$("#app").innerHTML=`<div class="card"><h2>5-step post-loss reset</h2><p>The market does not know you lost money five minutes ago, and it does not owe you a refund. Work through each step before you consider another trade.</p>
+<ol class="steps" id="st">${RESET.map((r,i)=>`<li class="${i===0?"on":""}"><span><b>${r[0]}</b> ${r[1]}</span></li>`).join("")}</ol>
+<div class="row"><button class="btn" id="nx">Done with step 1</button><button class="btn alt" id="rst">Start over</button></div></div>
+<div class="card"><h2>Breathing timer</h2><div class="big" id="bt" aria-live="polite">Ready</div><p class="sans" style="text-align:center;color:var(--mute)">Five slow breaths: 4 seconds in, 6 seconds out.</p><div class="row" style="justify-content:center"><button class="btn" id="bs">Start five breaths</button></div></div>
+<div class="card"><h2>Pressure check before a session</h2><div id="pc"></div></div>`;
+$("#nx").onclick=()=>{const li=[...document.querySelectorAll("#st li")];li[rs].classList.remove("on");li[rs].style.opacity=.55;rs++;if(rs<5){li[rs].classList.add("on");$("#nx").textContent="Done with step "+(rs+1)}else{$("#nx").textContent="Reset complete";$("#nx").disabled=true}};
+$("#rst").onclick=tools;
+$("#bs").onclick=()=>{clearInterval(tmr);let b=1,t=0;const ph=()=>{const c=t%10;$("#bt").textContent=`Breath ${b} of 5: ${c<4?"in":"out"}`;if(t>=50){clearInterval(tmr);$("#bt").textContent="Well done";return}t++;b=Math.floor(t/10)+1;if(b>5)b=5};ph();tmr=setInterval(ph,1000)};
+const q=["Am I trading to hit a payout or milestone today?","Does this feel like my last chance?","Do I feel pressure above 7 out of 10?"];
+$("#pc").innerHTML=q.map((s,i)=>`<label class="chk"><input type="checkbox" data-pc="${i}"><span>${s}</span></label>`).join("")+`<p class="note" id="pn">Check any that apply.</p>`;
+document.querySelectorAll("[data-pc]").forEach(c=>c.onchange=()=>{const k=document.querySelectorAll("[data-pc]:checked").length;$("#pn").textContent=k?"Reduce your risk, observe only, or skip this session.":"Check any that apply."})}
+function rules(){const t=new Date().toDateString();$("#app").innerHTML=`<h2 style="margin-top:6px">The five rules for emotional trading</h2>${RULES.map((r,i)=>`<div class="rule"><span>0${i+1}</span><div><b>${r[0]}</b><br>${r[1]}</div></div>`).join("")}
+<div class="card"><h2>Your personal trading manifesto</h2><p style="font-style:italic;color:var(--mute)">Read this before every trading session, and again when you’re tempted to abandon everything you know.</p><ol>${MAN.map(m=>`<li>${m}</li>`).join("")}</ol>
+<label class="chk"><input type="checkbox" id="mr" ${S.manRead===t?"checked":""}><span>I read the manifesto today.</span></label></div>`;
+$("#mr").onchange=e=>{S.manRead=e.target.checked?t:"";save()}}
+function cert(){const n=doneN();
+if(n<30){$("#app").innerHTML=`<div class="card"><h2>Certificate of completion</h2><p>Complete all 30 days to unlock your certificate. You have finished ${n} so far.</p><div class="bar"><i style="width:${n/30*100}%"></i></div><button class="btn" data-v="journey">Back to the journey</button></div>`;return}
+$("#app").innerHTML=`<div class="cert"><div class="brand">JJ Trades™</div><h2 style="font-size:2rem;margin:10px 0">Certificate of Completion</h2><p class="sans" style="color:var(--gold2);font-weight:600">30-Day Trader Discipline Challenge</p><p style="font-size:1.1rem">I, <b>${esc(S.name||"______________")}</b>, completed the 30-Day Trader Discipline Challenge. I measured myself by process, not P&amp;L.</p><p style="font:italic bold 1.5rem Georgia,serif;color:var(--navy)">My process is my edge.</p><p class="sans" style="color:var(--mute)">Average discipline score: ${avg()} out of 10</p></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+if(b.dataset.v==="theme"){const r=document.documentElement,dk=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dk?"light":"dark";return}
+if(b.dataset.v){view=b.dataset.v;render()}
+if(b.dataset.day){S.cur=+b.dataset.day;save();view="day";render()}});
+let dp=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("#inst").classList.remove("hide")});
+$("#inst").onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$("#inst").classList.add("hide")};
+addEventListener("appinstalled",()=>$("#inst").classList.add("hide"));
+if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+render();
+</script></body></html>

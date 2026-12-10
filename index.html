@@ -65,6 +65,33 @@ input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);bo
 .rule{display:flex;gap:14px;align-items:center;border:2px solid var(--navy);border-radius:10px;padding:12px;margin:10px 0}.rule span{font:700 1.8rem Georgia,serif;color:var(--gold);min-width:2.2rem;text-align:center}
 .cert{border:6px double var(--gold);padding:40px 18px;text-align:center;border-radius:6px}
 .hide{display:none}
+.lt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.lt button{background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;font:.88rem system-ui,sans-serif;color:var(--mute)}
+.lt button[aria-current="true"]{background:var(--gold);border-color:var(--gold);color:#1b1b1b;font-weight:600}
+.lt button:focus-visible,.mini:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pos{color:var(--ok)}.neg{color:var(--bad)}.stat b.pos{color:var(--ok)}.stat b.neg{color:var(--bad)}
+.mute{color:var(--mute)}.sub{font:.8rem/1.4 system-ui,sans-serif;color:var(--mute);margin-top:2px}
+.pill{font:600 .72rem system-ui,sans-serif;border-radius:99px;padding:3px 10px;background:var(--soft);border:1px solid var(--line)}
+.al{font:.82rem/1.4 system-ui,sans-serif;padding:7px 10px;border-radius:8px;margin-top:8px}
+.al.bad{background:rgba(180,68,58,.15);color:var(--bad)}.al.warn{background:rgba(197,139,27,.16);color:var(--mid)}
+.al.ok{background:rgba(47,125,79,.15);color:var(--ok)}.al.info{background:var(--soft);color:var(--mute)}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 6px}
+.kv span{display:block;font:.74rem system-ui,sans-serif;color:var(--mute)}.kv b{font:600 1.02rem system-ui,sans-serif;color:var(--ink)}
+.kv b.pos{color:var(--ok)}.kv b.neg{color:var(--bad)}
+.ac .bar{margin:4px 0 8px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.fl{display:block;font:600 .8rem system-ui,sans-serif;color:var(--mute)}
+.fl input:not([type=checkbox]),.fl select,.fl textarea{display:block;width:100%;margin-top:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font:1rem system-ui,sans-serif;color:var(--ink)}
+.fl.w2{grid-column:1/-1}
+.fl.ck{display:flex;gap:10px;align-items:center;padding-top:20px}.fl.ck input{width:22px;height:22px;accent-color:var(--gold2)}
+.lr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 2px;border-bottom:1px solid var(--line);align-items:start}
+.lr .amt{font:600 1rem system-ui,sans-serif;text-align:right}
+.lr .ra{grid-column:1/-1;display:flex;gap:8px}
+.mini{background:none;border:1px solid var(--line);border-radius:7px;padding:5px 12px;font:.8rem system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.mini.armed{background:var(--bad);border-color:var(--bad);color:#fff}
+.tb{width:100%;border-collapse:collapse;font:.8rem system-ui,sans-serif}.tb th{text-align:left;color:var(--mute);font-weight:600;padding:6px 3px;border-bottom:1px solid var(--line)}
+.tb td{padding:8px 3px;border-bottom:1px solid var(--line)}.tb .r{text-align:right}.tw{overflow-x:auto}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
 @media print{nav,.btn,header .btn{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:520px){.rng{grid-template-columns:1fr 34px}.rng input{grid-column:1/-1;grid-row:2}}
@@ -90,6 +117,7 @@ const RESET=[["Stop.","Step away from the mouse and keyboard."],["Breathe.","Tak
 const LAB=["Why I trade","My trading model in one sentence","Biggest emotional challenge","What I want different in 30 days"];
 let S={name:"",days:{},wk:{},d30:{},cur:1,manRead:""};
 try{const r=localStorage.getItem("jj30");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+if(!S.led)S.led={accts:[],tx:[],pnl:[]};
 let view="journey",tmr=null,rs=0;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function save(){try{localStorage.setItem("jj30",JSON.stringify(S))}catch(e){}}
@@ -103,9 +131,9 @@ const wkOf=n=>Math.min(3,Math.floor((n-1)/7));
 const doneN=()=>Object.keys(S.days).filter(n=>S.days[n].done).length;
 function streak(){let s=0;for(let i=30;i>=1;i--){if(S.days[i]&&S.days[i].done)s++;else if(s>0)break}return s}
 function avg(){const a=Object.keys(S.days).filter(n=>S.days[n].done).map(pts);return a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):"–"}
-const NAV=[["journey","Journey"],["day","Today’s practice"],["tools","Tools"],["rules","Rules and manifesto"],["cert","Certificate"]];
+const NAV=[["journey","Journey"],["day","Today’s practice"],["tools","Tools"],["ledger","Prop ledger"],["rules","Rules and manifesto"],["cert","Certificate"]];
 function nav(){$("#nav").innerHTML=NAV.map(([k,l])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}>${l}</button>`).join("")+`<button class="tg" data-v="theme" role="switch" aria-checked="${effTheme()==="dark"}" aria-label="Dark mode">${effTheme()==="dark"?"\u263E Dark mode":"\u2600 Light mode"}</button>`}
-function render(){nav();clearInterval(tmr);({journey,day,tools,rules,cert})[view]();window.scrollTo(0,0)}
+function render(){nav();clearInterval(tmr);({journey,day,tools,ledger,rules,cert})[view]();window.scrollTo(0,0)}
 function journey(){const n=doneN(),pct=Math.round(n/30*100);
 $("#app").innerHTML=`<div class="stats"><div class="stat"><b>${n}/30</b><span>days completed</span></div><div class="stat"><b>${avg()}</b><span>average score out of 10</span></div><div class="stat"><b>${streak()}</b><span>day streak</span></div></div>
 <div class="card"><div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
@@ -153,6 +181,181 @@ $("#mr").onchange=e=>{S.manRead=e.target.checked?t:"";save()}}
 function cert(){const n=doneN();
 if(n<30){$("#app").innerHTML=`<div class="card"><h2>Certificate of completion</h2><p>Complete all 30 days to unlock your certificate. You have finished ${n} so far.</p><div class="bar"><i style="width:${n/30*100}%"></i></div><button class="btn" data-v="journey">Back to the journey</button></div>`;return}
 $("#app").innerHTML=`<div class="cert"><div class="brand">JJ Trades™</div><h2 style="font-size:2rem;margin:10px 0">Certificate of Completion</h2><p class="sans" style="color:var(--gold2);font-weight:600">30-Day Trader Discipline Challenge</p><p style="font-size:1.1rem">I, <b>${esc(S.name||"______________")}</b>, completed the 30-Day Trader Discipline Challenge. I measured myself by process, not P&amp;L.</p><p style="font:italic bold 1.5rem Georgia,serif;color:var(--navy)">My process is my edge.</p><p class="sans" style="color:var(--mute)">Average discipline score: ${avg()} out of 10</p></div>`}
+/* ===== PROP-FIRM LEDGER ===== */
+const L=()=>S.led||(S.led={accts:[],tx:[],pnl:[]});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const money=(n,sign)=>{const v=Number(n)||0;const s=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(Math.abs(v));return(v<0?"-":(sign&&v>0?"+":""))+s};
+const num=v=>{const n=parseFloat(String(v==null?"":v).replace(/[$,\s]/g,""));return isNaN(n)?0:n};
+const cc=v=>v>0?"pos":v<0?"neg":"";
+let lt="overview",ledEdit=null;
+const FIRMS=["Apex Trader Funding","Topstep","Take Profit Trader","Tradeify","Alpha Futures","FTMO","The5ers","FundedNext","MyFundedFX","Elite Trader Funding","Bulenox","E8 Markets"];
+const KINDS=["Evaluation","Funded","Instant funded","Practice"],STAT=["Active","Passed","Funded","Breached","Closed"];
+const DDT=[["static","Static: fixed floor"],["trail-lock","Trailing: locks at starting balance"],["trail","Trailing: never locks"]];
+const TXT=[["eval","Evaluation fee","out",-1],["activation","Activation fee","out",-1],["reset","Reset fee","out",-1],["monthly","Monthly subscription","out",-1],["data","Data or platform fee","out",-1],["other","Other expense","out",-1],["payout","Payout received","in",1],["refund","Refund","in",1]];
+const tType=k=>TXT.find(x=>x[0]===k)||TXT[5];
+const fld=(l,i,w)=>`<label class="fl ${w||""}">${l}${i}</label>`;
+const opt=(arr,v)=>arr.map(x=>{const k=Array.isArray(x)?x[0]:x,t=Array.isArray(x)?x[1]:x;return`<option value="${esc(k)}" ${k===v?"selected":""}>${esc(t)}</option>`}).join("");
+const aN=id=>{const a=L().accts.find(x=>x.id===id);return a?a.firm+(a.label?" "+a.label:""):"General"};
+const mlabel=k=>new Date(k+"-01T12:00:00").toLocaleString("en-US",{month:"short",year:"numeric"});
+function twoTap(b,fn){let on=false;b.onclick=()=>{if(!on){on=true;const t=b.textContent;b.textContent="Tap again to delete";b.classList.add("armed");setTimeout(()=>{on=false;b.textContent=t;b.classList.remove("armed")},3000)}else fn()}}
+
+function acctStats(a){
+ const rows=L().pnl.filter(p=>p.acct===a.id),by={};
+ rows.forEach(p=>{by[p.date]=(by[p.date]||0)+num(p.pnl)});
+ const dates=Object.keys(by).sort(),size=num(a.size),dd=num(a.maxDD),dl=num(a.dailyLimit),tg=num(a.target);
+ const floorOf=pk=>a.ddType==="static"?size-dd:a.ddType==="trail"?pk-dd:Math.min(size,pk-dd);
+ let bal=size,peak=size,best=0,breachDate=null,dlDate=null;
+ dates.forEach(d=>{bal+=by[d];if(bal>peak)peak=bal;if(by[d]>best)best=by[d];
+  if(dd>0&&!breachDate&&bal<=floorOf(peak))breachDate=d;
+  if(dl>0&&!dlDate&&by[d]<=-dl)dlDate=d});
+ const floor=dd>0?floorOf(peak):null,profit=bal-size;
+ return{bal,peak,floor,profit,best,days:dates.length,breachDate,dlDate,buffer:floor===null?null:bal-floor,
+  prog:tg>0?Math.max(0,Math.min(1,profit/tg)):null,cons:profit>0?best/profit:0}}
+function alerts(a,s){const o=[],dd=num(a.maxDD),cs=num(a.consistency),md=num(a.minDays),tg=num(a.target);
+ if(s.breachDate)o.push(["bad","Drawdown limit reached on "+s.breachDate+". Mark this account as Breached if it was closed."]);
+ else if(s.buffer!==null&&dd>0&&s.buffer<=dd*.25)o.push(["warn","Only "+money(s.buffer)+" left before the drawdown limit."]);
+ if(s.dlDate)o.push(["warn","Daily loss limit reached on "+s.dlDate+"."]);
+ if(cs>0&&s.profit>0&&s.cons*100>cs)o.push(["warn","Best day is "+Math.round(s.cons*100)+"% of total profit. The rule is "+cs+"%."]);
+ if(md>0&&s.days<md)o.push(["info",s.days+" of "+md+" required trading days."]);
+ if(tg>0&&s.profit>=tg)o.push(["ok","Profit target reached."]);
+ return o}
+
+function ledger(){
+ const tabs=[["overview","Overview"],["accts","Accounts"],["tx","Money in and out"],["pnl","Daily P&L"],["data","Export and backup"]];
+ $("#app").innerHTML=`<datalist id="firms">${FIRMS.map(f=>`<option value="${esc(f)}">`).join("")}</datalist><div class="lt">${tabs.map(([k,l])=>`<button data-lt="${k}" ${k===lt?'aria-current="true"':""}>${l}</button>`).join("")}</div><div id="lb"></div>`;
+ document.querySelectorAll("[data-lt]").forEach(b=>b.onclick=()=>{lt=b.dataset.lt;ledEdit=null;ledger()});
+ ({overview:lOverview,accts:lAccts,tx:lTx,pnl:lPnl,data:lData})[lt]();
+ if(ledEdit&&$("#f"))$("#f").scrollIntoView({block:"start"})}
+
+function lOverview(){
+ const l=L(),A=l.accts;
+ if(!A.length&&!l.tx.length&&!l.pnl.length){$("#lb").innerHTML=`<div class="card"><h2>Start your prop-firm ledger</h2><p>Add each account you buy, then log fees, daily P&amp;L and payouts. The ledger works out each balance, drawdown room, progress to target and your net result.</p><p class="note">Everything is stored on this device only. Use Export and backup to keep a copy.</p><div class="row"><button class="btn" id="g1">Add your first account</button></div></div>`;
+  $("#g1").onclick=()=>{lt="accts";ledEdit="new";ledger()};return}
+ let spent=0,pay=0;l.tx.forEach(t=>{const a=num(t.amount);if(t.type==="payout")pay+=a;else if(t.type==="refund")spent-=a;else spent+=a});
+ const net=pay-spent,roi=spent>0?Math.round(net/spent*100):null,tp=l.pnl.reduce((s,p)=>s+num(p.pnl),0);
+ const ok=A.filter(a=>a.status==="Passed"||a.status==="Funded").length,bad=A.filter(a=>a.status==="Breached").length;
+ const rate=ok+bad>0?Math.round(ok/(ok+bad)*100)+"%":"–";
+ const live=A.filter(a=>["Active","Passed","Funded"].includes(a.status));
+ let h=`<div class="stats"><div class="stat"><b class="${cc(net)}">${money(net,true)}</b><span>net result (payouts minus costs)</span></div><div class="stat"><b>${money(pay)}</b><span>payouts received</span></div><div class="stat"><b>${money(spent)}</b><span>total spent</span></div><div class="stat"><b class="${cc(roi)}">${roi===null?"–":roi+"%"}</b><span>return on spend</span></div><div class="stat"><b>${live.length}</b><span>live accounts</span></div><div class="stat"><b>${rate}</b><span>pass rate (${ok} passed, ${bad} breached)</span></div><div class="stat"><b class="${cc(tp)}">${money(tp,true)}</b><span>trading P&amp;L logged</span></div></div>`;
+ if(live.length){h+=`<h2 style="margin:18px 0 4px">Live accounts</h2>`+live.map(a=>{const s=acctStats(a),al=alerts(a,s),dd=num(a.maxDD);
+  return`<div class="card ac"><div class="row" style="margin:0"><div><b>${esc(aN(a.id))}</b><div class="sub">${esc(a.kind)}, ${money(a.size)} account</div></div><span class="pill">${esc(a.status)}</span></div>
+  <div class="kv"><div><span>Balance</span><b>${money(s.bal)}</b></div><div><span>Profit</span><b class="${cc(s.profit)}">${money(s.profit,true)}</b></div><div><span>Trading days</span><b>${s.days}${num(a.minDays)?" / "+num(a.minDays):""}</b></div></div>
+  ${s.prog!==null?`<div class="sub">Progress to target: ${money(Math.max(0,s.profit))} of ${money(a.target)}</div><div class="bar"><i style="width:${s.prog*100}%"></i></div>`:""}
+  ${s.buffer!==null?`<div class="sub">Room before drawdown limit: ${money(Math.max(0,s.buffer))}, floor at ${money(s.floor)}</div><div class="bar"><i style="width:${Math.max(0,Math.min(100,s.buffer/dd*100))}%;background:${s.buffer<=dd*.25?"var(--bad)":"var(--ok)"}"></i></div>`:""}
+  ${al.map(([k,t])=>`<div class="al ${k}">${esc(t)}</div>`).join("")}</div>`}).join("")}
+ const F={},fm=n=>F[n]||(F[n]={n,acc:0,spent:0,pay:0});
+ A.forEach(a=>fm(a.firm||"Other").acc++);
+ l.tx.forEach(t=>{const a=t.acct?A.find(x=>x.id===t.acct):null,f=fm(a?a.firm:(t.firm||"Other")),m=num(t.amount);if(t.type==="payout")f.pay+=m;else if(t.type==="refund")f.spent-=m;else f.spent+=m});
+ const fr=Object.values(F).sort((x,y)=>(y.pay-y.spent)-(x.pay-x.spent));
+ h+=`<div class="card"><h2>By firm</h2><div class="tw"><table class="tb"><tr><th>Firm</th><th class="r">Accts</th><th class="r">Spent</th><th class="r">Paid out</th><th class="r">Net</th></tr>${fr.map(f=>`<tr><td>${esc(f.n)}</td><td class="r">${f.acc}</td><td class="r">${money(f.spent)}</td><td class="r">${money(f.pay)}</td><td class="r ${cc(f.pay-f.spent)}">${money(f.pay-f.spent,true)}</td></tr>`).join("")}</table></div></div>`;
+ const M={},mm=k=>M[k]||(M[k]={k,pnl:0,spent:0,pay:0});
+ l.pnl.forEach(p=>{mm(String(p.date).slice(0,7)).pnl+=num(p.pnl)});
+ l.tx.forEach(t=>{const m=mm(String(t.date).slice(0,7)),a=num(t.amount);if(t.type==="payout")m.pay+=a;else if(t.type==="refund")m.spent-=a;else m.spent+=a});
+ const mr=Object.values(M).sort((x,y)=>y.k.localeCompare(x.k));
+ h+=`<div class="card"><h2>By month</h2><div class="tw"><table class="tb"><tr><th>Month</th><th class="r">P&amp;L</th><th class="r">Costs</th><th class="r">Paid out</th><th class="r">Net cash</th></tr>${mr.map(m=>`<tr><td>${esc(mlabel(m.k).replace(" 20"," ’"))}</td><td class="r ${cc(m.pnl)}">${money(m.pnl,true)}</td><td class="r">${money(m.spent)}</td><td class="r">${money(m.pay)}</td><td class="r ${cc(m.pay-m.spent)}">${money(m.pay-m.spent,true)}</td></tr>`).join("")}</table></div></div>`;
+ if(l.pnl.length){const fo=l.pnl.filter(p=>p.plan),br=l.pnl.filter(p=>!p.plan),av=a=>a.length?a.reduce((s,p)=>s+num(p.pnl),0)/a.length:null;
+  h+=`<div class="card"><h2>Discipline and results</h2><p>You followed your plan on <b>${fo.length} of ${l.pnl.length}</b> logged days (${Math.round(fo.length/l.pnl.length*100)}%).</p><div class="kv" style="grid-template-columns:1fr 1fr"><div><span>Average P&amp;L when I followed my plan</span><b class="${cc(av(fo))}">${av(fo)===null?"–":money(av(fo),true)}</b></div><div><span>Average P&amp;L when I broke it</span><b class="${cc(av(br))}">${av(br)===null?"–":money(av(br),true)}</b></div></div></div>`}
+ $("#lb").innerHTML=h}
+
+function bindList(key){
+ document.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{ledEdit=b.dataset.ed;ledger()});
+ document.querySelectorAll("[data-del]").forEach(b=>twoTap(b,()=>{const l=L(),id=b.dataset.del;
+  if(key==="accts"){l.pnl=l.pnl.filter(p=>p.acct!==id);l.tx.forEach(t=>{if(t.acct===id){t.firm=t.firm||(l.accts.find(a=>a.id===id)||{}).firm||"";t.acct=""}})}
+  l[key]=l[key].filter(x=>x.id!==id);save();ledger()}));
+ const ad=$("#ad");if(ad)ad.onclick=()=>{ledEdit="new";ledger()};
+ const cn=$("#cn");if(cn)cn.onclick=()=>{ledEdit=null;ledger()}}
+
+function lAccts(){
+ const l=L(),a0=ledEdit&&ledEdit!=="new"?l.accts.find(x=>x.id===ledEdit):null;let h="";
+ if(ledEdit){const a=a0||{firm:"",label:"",kind:"Evaluation",status:"Active",size:"",target:"",maxDD:"",ddType:"trail-lock",dailyLimit:"",consistency:"",minDays:"",start:todayStr(),notes:""};
+  h+=`<form class="card" id="f"><h2>${a0?"Edit account":"Add account"}</h2><div class="fg">
+  ${fld("Firm",`<input name="firm" list="firms" required value="${esc(a.firm)}">`)}
+  ${fld("Account name",`<input name="label" placeholder="e.g. 50K #2" value="${esc(a.label)}">`)}
+  ${fld("Type",`<select name="kind">${opt(KINDS,a.kind)}</select>`)}
+  ${fld("Status",`<select name="status">${opt(STAT,a.status)}</select>`)}
+  ${fld("Account size ($)",`<input name="size" inputmode="decimal" required value="${a.size||""}" placeholder="50000">`)}
+  ${fld("Profit target ($)",`<input name="target" inputmode="decimal" value="${a.target||""}" placeholder="3000">`)}
+  ${fld("Max drawdown ($)",`<input name="maxDD" inputmode="decimal" value="${a.maxDD||""}" placeholder="2500">`)}
+  ${fld("Drawdown type",`<select name="ddType">${opt(DDT,a.ddType)}</select>`)}
+  ${fld("Daily loss limit ($)",`<input name="dailyLimit" inputmode="decimal" value="${a.dailyLimit||""}" placeholder="optional">`)}
+  ${fld("Consistency rule (% max best day)",`<input name="consistency" inputmode="decimal" value="${a.consistency||""}" placeholder="e.g. 30, 40 or 50">`)}
+  ${fld("Minimum trading days",`<input name="minDays" inputmode="numeric" value="${a.minDays||""}" placeholder="optional">`)}
+  ${fld("Start date",`<input type="date" name="start" required value="${esc(a.start)}">`)}
+  ${a0?"":fld("Purchase fee paid ($)",`<input name="fee" inputmode="decimal" placeholder="adds an entry to Money in and out">`)}
+  </div>${fld("Notes",`<textarea name="notes" style="min-height:52px">${esc(a.notes)}</textarea>`)}
+  <p class="note">Drawdown room uses your end-of-day balances. Intraday trailing drawdown can be tighter, so check your firm's dashboard for the exact floor.</p>
+  <div class="row"><button class="btn" type="submit">Save account</button><button class="btn alt" type="button" id="cn">Cancel</button></div></form>`}
+ else h+=`<div class="row" style="margin:0 0 6px"><button class="btn" id="ad">Add account</button><span class="sub">${l.accts.length} accounts</span></div>`;
+ h+=`<div class="card">${l.accts.length?[...l.accts].sort((a,b)=>String(b.start).localeCompare(String(a.start))).map(a=>{const s=acctStats(a);
+  return`<div class="lr"><div><b>${esc(aN(a.id))}</b> <span class="pill">${esc(a.status)}</span><div class="sub">${esc(a.kind)}, ${money(a.size)}, started ${esc(a.start)}</div><div class="sub">Balance ${money(s.bal)}, profit <span class="${cc(s.profit)}">${money(s.profit,true)}</span>, ${s.days} trading days</div></div><div></div><div class="ra"><button class="mini" data-ed="${a.id}">Edit</button><button class="mini" data-del="${a.id}">Delete</button></div></div>`}).join(""):`<p class="mute">No accounts yet.</p>`}</div>`;
+ $("#lb").innerHTML=h;bindList("accts");
+ const f=$("#f");if(f)f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),g=k=>(d.get(k)||"").toString().trim();
+  const o={id:a0?a0.id:uid(),firm:g("firm"),label:g("label"),kind:g("kind"),status:g("status"),size:num(g("size")),target:num(g("target")),maxDD:num(g("maxDD")),ddType:g("ddType"),dailyLimit:num(g("dailyLimit")),consistency:num(g("consistency")),minDays:num(g("minDays")),start:g("start"),notes:g("notes")};
+  if(a0)l.accts[l.accts.indexOf(a0)]=o;else{l.accts.push(o);const fee=num(g("fee"));if(fee>0)l.tx.push({id:uid(),date:o.start,type:o.kind==="Funded"?"activation":"eval",amount:fee,acct:o.id,firm:"",notes:"Purchase fee"})}
+  save();ledEdit=null;ledger()}}
+
+function lTx(){
+ const l=L(),t0=ledEdit&&ledEdit!=="new"?l.tx.find(x=>x.id===ledEdit):null;let h="";
+ if(ledEdit){const t=t0||{date:todayStr(),type:"eval",amount:"",acct:"",firm:"",notes:""};
+  h+=`<form class="card" id="f"><h2>${t0?"Edit entry":"Add money in or out"}</h2><div class="fg">
+  ${fld("Date",`<input type="date" name="date" required value="${esc(t.date)}">`)}
+  ${fld("Type",`<select name="type">${opt(TXT.map(x=>[x[0],x[1]+(x[2]==="in"?" (money in)":" (money out)")]),t.type)}</select>`)}
+  ${fld("Amount ($)",`<input name="amount" inputmode="decimal" required value="${t.amount||""}" placeholder="0.00">`)}
+  ${fld("Account",`<select name="acct"><option value="">Not tied to an account</option>${l.accts.map(a=>`<option value="${a.id}" ${a.id===t.acct?"selected":""}>${esc(aN(a.id))}</option>`).join("")}</select>`)}
+  ${fld("Firm, if no account",`<input name="firm" list="firms" value="${esc(t.firm)}">`)}
+  </div>${fld("Notes",`<textarea name="notes" style="min-height:52px">${esc(t.notes)}</textarea>`)}
+  <div class="row"><button class="btn" type="submit">Save entry</button><button class="btn alt" type="button" id="cn">Cancel</button></div></form>`}
+ else h+=`<div class="row" style="margin:0 0 6px"><button class="btn" id="ad">Add entry</button><span class="sub">${l.tx.length} entries</span></div>`;
+ h+=`<div class="card">${l.tx.length?[...l.tx].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(t=>{const T=tType(t.type),c=T[3]*num(t.amount);
+  return`<div class="lr"><div><b>${esc(T[1])}</b><div class="sub">${esc(t.date)}, ${esc(t.acct?aN(t.acct):(t.firm||"General"))}</div>${t.notes?`<div class="sub">${esc(t.notes)}</div>`:""}</div><div class="amt ${cc(c)}">${money(c,true)}</div><div class="ra"><button class="mini" data-ed="${t.id}">Edit</button><button class="mini" data-del="${t.id}">Delete</button></div></div>`}).join(""):`<p class="mute">Log evaluation fees, resets, subscriptions and payouts here.</p>`}</div>`;
+ $("#lb").innerHTML=h;bindList("tx");
+ const f=$("#f");if(f)f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),g=k=>(d.get(k)||"").toString().trim();
+  const o={id:t0?t0.id:uid(),date:g("date"),type:g("type"),amount:Math.abs(num(g("amount"))),acct:g("acct"),firm:g("firm"),notes:g("notes")};
+  if(t0)l.tx[l.tx.indexOf(t0)]=o;else l.tx.push(o);save();ledEdit=null;ledger()}}
+
+function lPnl(){
+ const l=L();
+ if(!l.accts.length){$("#lb").innerHTML=`<div class="card"><h2>Add an account first</h2><p>Daily P&amp;L is logged against an account.</p><div class="row"><button class="btn" id="g1">Add an account</button></div></div>`;$("#g1").onclick=()=>{lt="accts";ledEdit="new";ledger()};return}
+ const p0=ledEdit&&ledEdit!=="new"?l.pnl.find(x=>x.id===ledEdit):null;let h="";
+ if(ledEdit){const p=p0||{date:todayStr(),acct:l.lastAcct||l.accts[0].id,pnl:"",trades:"",plan:true,notes:""},loss=num(p.pnl)<0;
+  h+=`<form class="card" id="f"><h2>${p0?"Edit day":"Log a trading day"}</h2><div class="fg">
+  ${fld("Date",`<input type="date" name="date" required value="${esc(p.date)}">`)}
+  ${fld("Account",`<select name="acct">${l.accts.map(a=>`<option value="${a.id}" ${a.id===p.acct?"selected":""}>${esc(aN(a.id))}</option>`).join("")}</select>`)}
+  ${fld("Result",`<select name="res"><option value="p" ${loss?"":"selected"}>Profit</option><option value="l" ${loss?"selected":""}>Loss</option></select>`)}
+  ${fld("Amount ($)",`<input name="amount" inputmode="decimal" required value="${p.pnl?Math.abs(num(p.pnl)):""}" placeholder="0.00">`)}
+  ${fld("Number of trades",`<input name="trades" inputmode="numeric" value="${p.trades||""}">`)}
+  <label class="fl ck"><input type="checkbox" name="plan" ${p.plan?"checked":""}>I followed my plan today</label>
+  </div>${fld("Notes",`<textarea name="notes" style="min-height:52px">${esc(p.notes)}</textarea>`)}
+  <div class="row"><button class="btn" type="submit">Save day</button><button class="btn alt" type="button" id="cn">Cancel</button></div></form>`}
+ else h+=`<div class="row" style="margin:0 0 6px"><button class="btn" id="ad">Log a trading day</button><span class="sub">${l.pnl.length} entries</span></div>`;
+ h+=`<div class="card">${l.pnl.length?[...l.pnl].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(p=>
+  `<div class="lr"><div><b>${esc(aN(p.acct))}</b><div class="sub">${esc(p.date)}${num(p.trades)?", "+num(p.trades)+" trades":""}, ${p.plan?"followed plan":"broke plan"}</div>${p.notes?`<div class="sub">${esc(p.notes)}</div>`:""}</div><div class="amt ${cc(num(p.pnl))}">${money(num(p.pnl),true)}</div><div class="ra"><button class="mini" data-ed="${p.id}">Edit</button><button class="mini" data-del="${p.id}">Delete</button></div></div>`).join(""):`<p class="mute">Log each trading day's net result here.</p>`}</div>`;
+ $("#lb").innerHTML=h;bindList("pnl");
+ const f=$("#f");if(f)f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),g=k=>(d.get(k)||"").toString().trim();
+  const amt=Math.abs(num(g("amount")));
+  const o={id:p0?p0.id:uid(),date:g("date"),acct:g("acct"),pnl:g("res")==="l"?-amt:amt,trades:num(g("trades")),plan:d.get("plan")!==null,notes:g("notes")};
+  if(p0)l.pnl[l.pnl.indexOf(p0)]=o;else l.pnl.push(o);l.lastAcct=o.acct;save();ledEdit=null;ledger()}}
+
+function dl(name,text,type){const b=new Blob([text],{type});const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
+const tx_=c=>{c=String(c==null?"":c);return/^[=+\-@]/.test(c)?"'"+c:c};
+const csv=rows=>rows.map(r=>r.map(c=>{c=String(c==null?"":c);return/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(",")).join("\n");
+function lData(){
+ const l=L();
+ $("#lb").innerHTML=`<div class="card"><h2>Export and backup</h2><p>Your ledger lives only on this device. Save a backup after big updates, and before you clear browser data or change phones.</p>
+ <div class="dl"><button class="btn" id="e1">Download full backup (.json)</button><button class="btn alt" id="e2">Money in and out (.csv)</button><button class="btn alt" id="e3">Daily P&amp;L (.csv)</button><button class="btn alt" id="e4">Accounts (.csv)</button></div>
+ <label class="fl w2">Restore from a backup file<input type="file" id="rs" accept=".json,application/json"></label>
+ <p class="note" id="dm" role="status">Restoring replaces everything currently in this app, including your 30-day progress.</p></div>
+ <div class="card"><h2>Erase ledger</h2><p>Removes all accounts, entries and payouts from this device. Your 30-day progress stays.</p><button class="mini" id="er">Erase ledger</button></div>`;
+ const stamp=todayStr();
+ $("#e1").onclick=()=>dl("discipline-backup-"+stamp+".json",JSON.stringify(S),"application/json");
+ $("#e2").onclick=()=>dl("ledger-money-"+stamp+".csv",csv([["Date","Type","Direction","Amount","Account","Firm","Notes"]].concat(l.tx.map(t=>{const T=tType(t.type),a=l.accts.find(x=>x.id===t.acct);return[t.date,T[1],T[2],num(t.amount),a?tx_(aN(a.id)):"",tx_(a?a.firm:t.firm),tx_(t.notes)]}))),"text/csv");
+ $("#e3").onclick=()=>dl("ledger-daily-pnl-"+stamp+".csv",csv([["Date","Account","PnL","Trades","Followed plan","Notes"]].concat(l.pnl.map(p=>[p.date,tx_(aN(p.acct)),num(p.pnl),num(p.trades),p.plan?"yes":"no",tx_(p.notes)]))),"text/csv");
+ $("#e4").onclick=()=>dl("ledger-accounts-"+stamp+".csv",csv([["Firm","Name","Type","Status","Size","Target","Max drawdown","Drawdown type","Daily loss limit","Consistency %","Min days","Start","Balance","Profit","Trading days"]].concat(l.accts.map(a=>{const s=acctStats(a);return[tx_(a.firm),tx_(a.label),a.kind,a.status,num(a.size),num(a.target),num(a.maxDD),a.ddType,num(a.dailyLimit),num(a.consistency),num(a.minDays),a.start,s.bal,s.profit,s.days]}))),"text/csv");
+ $("#rs").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=="object"||!o.led||!Array.isArray(o.led.accts)||!Array.isArray(o.led.tx)||!Array.isArray(o.led.pnl))throw 0;
+   S=Object.assign({name:"",days:{},wk:{},d30:{},cur:1,manRead:""},o);save();$("#dm").textContent="Backup restored: "+S.led.accts.length+" accounts, "+S.led.tx.length+" money entries, "+S.led.pnl.length+" trading days."}catch(_){$("#dm").textContent="That file is not a valid backup. Nothing was changed."}};r.readAsText(f)};
+ twoTap($("#er"),()=>{S.led={accts:[],tx:[],pnl:[]};save();lt="overview";ledger()})}
+
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
 if(b.dataset.v==="theme"){setTheme(effTheme()==="dark"?"light":"dark");nav();return}
 if(b.dataset.v){view=b.dataset.v;render()}

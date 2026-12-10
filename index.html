@@ -32,7 +32,7 @@ nav .tg{margin-left:auto;border:1px solid var(--line);color:var(--ink)}nav butto
 nav button:focus-visible,.day:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:14px 0}
 .sans{font-family:system-ui,sans-serif}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .stat b{display:block;font-size:1.9rem;color:var(--gold2);line-height:1.1}.stat span{font:.82rem system-ui,sans-serif;color:var(--mute)}
 .bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
@@ -92,6 +92,21 @@ input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);bo
 .tb{width:100%;border-collapse:collapse;font:.8rem system-ui,sans-serif}.tb th{text-align:left;color:var(--mute);font-weight:600;padding:6px 3px;border-bottom:1px solid var(--line)}
 .tb td{padding:8px 3px;border-bottom:1px solid var(--line)}.tb .r{text-align:right}.tw{overflow-x:auto}
 .dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+:root{--s1:#257de0;--s2:#f47230;--gain:#008a17;--loss:#ec4647}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--s1:#338ced;--s2:#e76624;--gain:#0aac23;--loss:#eb6263}}
+:root[data-theme="dark"]{--s1:#338ced;--s2:#e76624;--gain:#0aac23;--loss:#eb6263}
+.cw{position:relative;margin-top:8px;touch-action:pan-y}.cw svg{display:block;max-width:100%;height:auto;overflow:visible}
+.cw .ax{font:11px system-ui,sans-serif;fill:var(--mute)}.cw .lb{font:600 11px system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
+.cw .nm{font:12px system-ui,sans-serif;fill:var(--ink)}
+.cw [data-tip]{cursor:pointer}
+.tip{display:none;position:absolute;z-index:5;pointer-events:none;background:var(--ink);color:var(--card);font:600 .8rem/1.45 system-ui,sans-serif;white-space:pre-line;padding:7px 10px;border-radius:8px;max-width:230px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font:.8rem system-ui,sans-serif;color:var(--mute);margin-top:10px}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.lg i.ln2{height:3px;border-radius:2px;vertical-align:3px;width:16px}
+.dtl{margin-top:10px;font:.85rem system-ui,sans-serif}.dtl summary{cursor:pointer;color:var(--mute);padding:4px 0}
+.dtl summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cs{margin-top:10px;max-width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:1rem system-ui,sans-serif;color:var(--ink)}
+.stat{container-type:inline-size;min-width:0}.stat b{font-size:clamp(1.05rem,17cqw,1.9rem);overflow-wrap:anywhere;line-height:1.15}.stats.s4{grid-template-columns:repeat(2,1fr)}@media (min-width:640px){.stats.s4{grid-template-columns:repeat(4,1fr)}}
 @media print{nav,.btn,header .btn{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:520px){.rng{grid-template-columns:1fr 34px}.rng input{grid-column:1/-1;grid-row:2}}
@@ -131,7 +146,7 @@ const wkOf=n=>Math.min(3,Math.floor((n-1)/7));
 const doneN=()=>Object.keys(S.days).filter(n=>S.days[n].done).length;
 function streak(){let s=0;for(let i=30;i>=1;i--){if(S.days[i]&&S.days[i].done)s++;else if(s>0)break}return s}
 function avg(){const a=Object.keys(S.days).filter(n=>S.days[n].done).map(pts);return a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):"–"}
-const NAV=[["journey","Journey"],["day","Today’s practice"],["tools","Tools"],["ledger","Prop ledger"],["rules","Rules and manifesto"],["cert","Certificate"]];
+const NAV=[["rules","Manifesto"],["journey","Journey"],["day","Today’s practice"],["tools","Tools"],["cert","Certificate"],["ledger","Prop ledger"]];
 function nav(){$("#nav").innerHTML=NAV.map(([k,l])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}>${l}</button>`).join("")+`<button class="tg" data-v="theme" role="switch" aria-checked="${effTheme()==="dark"}" aria-label="Dark mode">${effTheme()==="dark"?"\u263E Dark mode":"\u2600 Light mode"}</button>`}
 function render(){nav();clearInterval(tmr);({journey,day,tools,ledger,rules,cert})[view]();window.scrollTo(0,0)}
 function journey(){const n=doneN(),pct=Math.round(n/30*100);
@@ -185,11 +200,12 @@ $("#app").innerHTML=`<div class="cert"><div class="brand">JJ Trades™</div><h2 
 const L=()=>S.led||(S.led={accts:[],tx:[],pnl:[]});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const money0=(n,sign)=>{const v=Math.round(Number(n)||0);return(v<0?"-":(sign&&v>0?"+":""))+"$"+Math.abs(v).toLocaleString("en-US")};
 const money=(n,sign)=>{const v=Number(n)||0;const s=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(Math.abs(v));return(v<0?"-":(sign&&v>0?"+":""))+s};
 const num=v=>{const n=parseFloat(String(v==null?"":v).replace(/[$,\s]/g,""));return isNaN(n)?0:n};
 const cc=v=>v>0?"pos":v<0?"neg":"";
 let lt="overview",ledEdit=null;
-const FIRMS=["Apex Trader Funding","Topstep","Take Profit Trader","Tradeify","Alpha Futures","FTMO","The5ers","FundedNext","MyFundedFX","Elite Trader Funding","Bulenox","E8 Markets"];
+const FIRMS=["Lucid Trading","Apex Trader Funding","Topstep","Take Profit Trader","Tradeify","Alpha Futures","FTMO","The5ers","FundedNext","MyFundedFX","Elite Trader Funding","Bulenox","E8 Markets"];
 const KINDS=["Evaluation","Funded","Instant funded","Practice"],STAT=["Active","Passed","Funded","Breached","Closed"];
 const DDT=[["static","Static: fixed floor"],["trail-lock","Trailing: locks at starting balance"],["trail","Trailing: never locks"]];
 const TXT=[["eval","Evaluation fee","out",-1],["activation","Activation fee","out",-1],["reset","Reset fee","out",-1],["monthly","Monthly subscription","out",-1],["data","Data or platform fee","out",-1],["other","Other expense","out",-1],["payout","Payout received","in",1],["refund","Refund","in",1]];
@@ -222,10 +238,10 @@ function alerts(a,s){const o=[],dd=num(a.maxDD),cs=num(a.consistency),md=num(a.m
  return o}
 
 function ledger(){
- const tabs=[["overview","Overview"],["accts","Accounts"],["tx","Money in and out"],["pnl","Daily P&L"],["data","Export and backup"]];
+ const tabs=[["overview","Overview"],["charts","Charts"],["accts","Accounts"],["tx","Money in and out"],["pnl","Daily P&L"],["data","Export and backup"]];
  $("#app").innerHTML=`<datalist id="firms">${FIRMS.map(f=>`<option value="${esc(f)}">`).join("")}</datalist><div class="lt">${tabs.map(([k,l])=>`<button data-lt="${k}" ${k===lt?'aria-current="true"':""}>${l}</button>`).join("")}</div><div id="lb"></div>`;
  document.querySelectorAll("[data-lt]").forEach(b=>b.onclick=()=>{lt=b.dataset.lt;ledEdit=null;ledger()});
- ({overview:lOverview,accts:lAccts,tx:lTx,pnl:lPnl,data:lData})[lt]();
+ ({overview:lOverview,charts:lCharts,accts:lAccts,tx:lTx,pnl:lPnl,data:lData})[lt]();
  if(ledEdit&&$("#f"))$("#f").scrollIntoView({block:"start"})}
 
 function lOverview(){
@@ -237,7 +253,7 @@ function lOverview(){
  const ok=A.filter(a=>a.status==="Passed"||a.status==="Funded").length,bad=A.filter(a=>a.status==="Breached").length;
  const rate=ok+bad>0?Math.round(ok/(ok+bad)*100)+"%":"–";
  const live=A.filter(a=>["Active","Passed","Funded"].includes(a.status));
- let h=`<div class="stats"><div class="stat"><b class="${cc(net)}">${money(net,true)}</b><span>net result (payouts minus costs)</span></div><div class="stat"><b>${money(pay)}</b><span>payouts received</span></div><div class="stat"><b>${money(spent)}</b><span>total spent</span></div><div class="stat"><b class="${cc(roi)}">${roi===null?"–":roi+"%"}</b><span>return on spend</span></div><div class="stat"><b>${live.length}</b><span>live accounts</span></div><div class="stat"><b>${rate}</b><span>pass rate (${ok} passed, ${bad} breached)</span></div><div class="stat"><b class="${cc(tp)}">${money(tp,true)}</b><span>trading P&amp;L logged</span></div></div>`;
+ let h=`<div class="stats"><div class="stat"><b class="${cc(net)}">${money0(net,true)}</b><span>net result (payouts minus costs)</span></div><div class="stat"><b>${money0(pay)}</b><span>payouts received</span></div><div class="stat"><b>${money0(spent)}</b><span>total spent</span></div><div class="stat"><b class="${cc(roi)}">${roi===null?"–":roi.toLocaleString("en-US")+"%"}</b><span>return on spend</span></div><div class="stat"><b>${live.length}</b><span>live accounts</span></div><div class="stat"><b>${rate}</b><span>pass rate (${ok} passed, ${bad} breached)</span></div><div class="stat"><b class="${cc(tp)}">${money0(tp,true)}</b><span>trading P&amp;L logged</span></div></div>`;
  if(live.length){h+=`<h2 style="margin:18px 0 4px">Live accounts</h2>`+live.map(a=>{const s=acctStats(a),al=alerts(a,s),dd=num(a.maxDD);
   return`<div class="card ac"><div class="row" style="margin:0"><div><b>${esc(aN(a.id))}</b><div class="sub">${esc(a.kind)}, ${money(a.size)} account</div></div><span class="pill">${esc(a.status)}</span></div>
   <div class="kv"><div><span>Balance</span><b>${money(s.bal)}</b></div><div><span>Profit</span><b class="${cc(s.profit)}">${money(s.profit,true)}</b></div><div><span>Trading days</span><b>${s.days}${num(a.minDays)?" / "+num(a.minDays):""}</b></div></div>
@@ -355,6 +371,106 @@ function lData(){
  $("#rs").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=="object"||!o.led||!Array.isArray(o.led.accts)||!Array.isArray(o.led.tx)||!Array.isArray(o.led.pnl))throw 0;
    S=Object.assign({name:"",days:{},wk:{},d30:{},cur:1,manRead:""},o);save();$("#dm").textContent="Backup restored: "+S.led.accts.length+" accounts, "+S.led.tx.length+" money entries, "+S.led.pnl.length+" trading days."}catch(_){$("#dm").textContent="That file is not a valid backup. Nothing was changed."}};r.readAsText(f)};
  twoTap($("#er"),()=>{S.led={accts:[],tx:[],pnl:[]};save();lt="overview";ledger()})}
+
+/* ===== CHARTS ===== */
+const CH={};let chAcct=null,lastCW=0,rzT=null;
+const fmtD=d=>d==="Start"?"Start":new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
+function niceTicks(lo,hi,n){if(hi<=lo)hi=lo+1;const st0=(hi-lo)/n,mag=Math.pow(10,Math.floor(Math.log10(st0))),m=st0/mag,st=(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*mag,a=Math.floor(lo/st+1e-9)*st,b=Math.ceil(hi/st-1e-9)*st,t=[];for(let v=a;v<=b+st/2;v+=st)t.push(Math.round(v*100)/100);return t}
+function axF(ticks){const m=Math.max(...ticks.map(Math.abs));return v=>{const a=Math.abs(v),s=v<0?"-":"";if(m>=1e6)return s+"$"+(a/1e6).toFixed(1).replace(/\.0$/,"")+"M";if(m>=1e4)return s+"$"+(a/1e3).toFixed(1).replace(/\.0$/,"")+"K";return s+"$"+Math.round(a).toLocaleString("en-US")}}
+function frame(W,H,lo,hi){const ticks=niceTicks(lo,hi,4);lo=ticks[0];hi=ticks[ticks.length-1];const f=axF(ticks),mx=Math.max(...ticks.map(t=>f(t).length)),pl=Math.max(40,mx*6.6+14),pr=12,pt=12,pb=28,iw=W-pl-pr,ih=H-pt-pb,Y=v=>pt+ih-(v-lo)/(hi-lo)*ih;
+ let g="";ticks.forEach(t=>{const y=Y(t);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" style="stroke:${t===0?"var(--mute)":"var(--line)"};stroke-width:1;${t===0?"opacity:.6":""}"/><text x="${pl-6}" y="${y+4}" text-anchor="end" class="ax">${f(t)}</text>`});
+ return{pl,pr,pt,pb,iw,ih,lo,hi,Y,grid:g}}
+function xLab(labels,X,H,F,anchorEdges){const n=labels.length;let idx=n<=5?labels.map((_,i)=>i):[0,Math.round((n-1)/3),Math.round((n-1)*2/3),n-1];idx=[...new Set(idx)];
+ return idx.map(i=>{const a=anchorEdges&&i===0?"start":anchorEdges&&i===n-1?"end":"middle";return`<text x="${X(i)}" y="${H-8}" text-anchor="${a}" class="ax">${esc(labels[i])}</text>`}).join("")}
+function barPath(x,y0,w,h,pos,r){r=Math.min(r,h,w/2);return pos?`M${x} ${y0}L${x} ${y0-h+r}A${r} ${r} 0 0 1 ${x+r} ${y0-h}L${x+w-r} ${y0-h}A${r} ${r} 0 0 1 ${x+w} ${y0-h+r}L${x+w} ${y0}Z`:`M${x} ${y0}L${x} ${y0+h-r}A${r} ${r} 0 0 0 ${x+r} ${y0+h}L${x+w-r} ${y0+h}A${r} ${r} 0 0 0 ${x+w} ${y0+h-r}L${x+w} ${y0}Z`}
+function lineChart(id,W,H,series,o){
+ const n=o.labels.length;let lo=Infinity,hi=-Infinity;
+ series.forEach(s=>s.pts.forEach(v=>{if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}));(o.hl||[]).forEach(h=>{lo=Math.min(lo,h.y);hi=Math.max(hi,h.y)});
+ if(o.zero){lo=Math.min(lo,0);hi=Math.max(hi,0)}if(lo===hi){lo-=1;hi+=1}const p=(hi-lo)*.06,F=frame(W,H,lo-p,hi+p),X=i=>F.pl+(n<2?F.iw/2:i*F.iw/(n-1));
+ let s=F.grid;
+ (o.hl||[]).forEach(h=>{const y=F.Y(h.y);s+=`<line x1="${F.pl}" x2="${W-F.pr}" y1="${y}" y2="${y}" style="stroke:${h.color};stroke-width:1.5"/><text x="${F.pl+4}" y="${y-5}" class="lb">${esc(h.label)}</text>`});
+ series.forEach((sr,si)=>{if(sr.pts.some(v=>v==null))return;let d="";sr.pts.forEach((v,i)=>{d+=i?(sr.step?`H${X(i)}V${F.Y(v)}`:`L${X(i)} ${F.Y(v)}`):`M${X(i)} ${F.Y(v)}`});
+  if(sr.area){const y0=F.Y(o.zero?0:F.lo);s+=`<path d="${d}L${X(n-1)} ${y0}L${X(0)} ${y0}Z" style="fill:${sr.color};fill-opacity:.1;stroke:none"/>`}
+  s+=`<path d="${d}" style="fill:none;stroke:${sr.color};stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/>`;
+  if(sr.end){const ex=X(n-1),ey=F.Y(sr.pts[n-1]);s+=`<circle cx="${ex}" cy="${ey}" r="4.5" style="fill:${sr.color};stroke:var(--card);stroke-width:2"/><text x="${ex}" y="${ey-10}" text-anchor="end" class="lb">${esc(sr.end)}</text>`}});
+ s+=xLab(o.labels,X,H,F,true)+`<line id="${id}-x" y1="${F.pt}" y2="${F.pt+F.ih}" style="stroke:var(--mute);stroke-width:1;display:none"/><circle id="${id}-d" r="5" style="display:none;fill:${series[0].color};stroke:var(--card);stroke-width:2"/><rect id="${id}-o" x="${F.pl}" y="${F.pt}" width="${F.iw}" height="${F.ih}" style="fill:transparent"/>`;
+ CH[id]={n,X:Array.from({length:n},(_,i)=>X(i)),Y:series[0].pts.map(v=>F.Y(v)),tips:o.tips,W};
+ return`<div class="cw" id="w-${id}"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(o.aria)}">${s}</svg><div class="tip"></div></div>`}
+function barChart(id,W,H,groups,o){
+ let lo=0,hi=0;groups.forEach(g=>g.bars.forEach(b=>{lo=Math.min(lo,b.v);hi=Math.max(hi,b.v)}));if(hi===lo)hi=lo+1;const p=(hi-lo)*.06,F=frame(W,H,lo<0?lo-p:0,hi>0?hi+p:0);
+ const n=groups.length,slot=F.iw/n,k=groups[0].bars.length,gap=2,bw=Math.max(3,Math.min(24,(slot*.72-gap*(k-1))/k)),y0=F.Y(0);let s=F.grid;
+ groups.forEach((g,i)=>{const cx=F.pl+slot*(i+.5),tot=bw*k+gap*(k-1);g.bars.forEach((b,j)=>{const x=cx-tot/2+j*(bw+gap),hh=Math.max(2,Math.abs(F.Y(b.v)-y0));s+=`<path d="${barPath(x,y0,bw,hh,b.v>=0,4)}" style="fill:${b.color}"/>`});
+  s+=`<rect x="${F.pl+slot*i}" y="${F.pt}" width="${slot}" height="${F.ih}" style="fill:transparent" data-tip="${esc(g.tip)}"/>`});
+ const X=i=>F.pl+slot*(i+.5);s+=xLab(groups.map(g=>g.label),X,H,F,false);
+ return`<div class="cw" id="w-${id}"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(o.aria)}">${s}</svg><div class="tip"></div></div>`}
+function hBars(id,W,rows,o){
+ const rh=30,th=16,vals=rows.map(r=>r.v),lo=Math.min(0,...vals),hi=Math.max(0,...vals),lw=Math.min(Math.round(W*.36),130),negPad=lo<0?66:0,x0=lw+negPad,x1=W-(hi>0?66:12),H=rows.length*rh+8,sc=v=>x0+(v-lo)/((hi-lo)||1)*(x1-x0),z=sc(0);let s="";
+ rows.forEach((r,i)=>{const y=4+i*rh,cy=y+rh/2,w=Math.max(2,Math.abs(sc(r.v)-z)),pos=r.v>=0,col=pos?"var(--gain)":"var(--loss)",nm=r.label.length>Math.floor(lw/6.4)?r.label.slice(0,Math.floor(lw/6.4)-1)+"…":r.label;
+  const bx=pos?z:z-w;s+=`<text x="${lw-8}" y="${cy+4}" text-anchor="end" class="nm">${esc(nm)}</text><path d="${pos?`M${bx} ${cy-th/2}H${bx+w-4}A4 4 0 0 1 ${bx+w} ${cy-th/2+4}V${cy+th/2-4}A4 4 0 0 1 ${bx+w-4} ${cy+th/2}H${bx}Z`:`M${bx+w} ${cy-th/2}H${bx+4}A4 4 0 0 0 ${bx} ${cy-th/2+4}V${cy+th/2-4}A4 4 0 0 0 ${bx+4} ${cy+th/2}H${bx+w}Z`}" style="fill:${col}"/><text x="${pos?bx+w+6:bx-6}" y="${cy+4}" text-anchor="${pos?"start":"end"}" class="lb">${money0(r.v,true)}</text><rect x="0" y="${y}" width="${W}" height="${rh}" style="fill:transparent" data-tip="${esc(r.tip)}"/>`});
+ s+=`<line x1="${z}" x2="${z}" y1="2" y2="${H-2}" style="stroke:var(--mute);stroke-width:1;opacity:.6"/>`;
+ return`<div class="cw" id="w-${id}"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(o.aria)}">${s}</svg><div class="tip"></div></div>`}
+function initTip(root){const tip=root.querySelector(".tip");if(!tip)return;
+ const show=(e,txt)=>{tip.textContent=txt;tip.style.display="block";const r=root.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;let x=e.clientX-r.left+14,y=e.clientY-r.top-th-10;if(x+tw>r.width)x=e.clientX-r.left-tw-14;if(x<0)x=0;if(y<0)y=e.clientY-r.top+16;tip.style.left=x+"px";tip.style.top=y+"px"};
+ const hide=()=>{tip.style.display="none"};root._show=show;root._hide=hide;
+ root.querySelectorAll("[data-tip]").forEach(el=>{["pointerenter","pointermove","pointerdown"].forEach(ev=>el.addEventListener(ev,e=>show(e,el.dataset.tip)));el.addEventListener("pointerleave",hide)})}
+function bindLine(id){const c=CH[id],ov=$("#"+id+"-o"),root=$("#w-"+id);if(!ov||!root)return;const xl=$("#"+id+"-x"),dt=$("#"+id+"-d");
+ const mv=e=>{const r=ov.getBoundingClientRect(),i=Math.max(0,Math.min(c.n-1,Math.round((e.clientX-r.left)/r.width*(c.n-1))));xl.style.display="";dt.style.display="";xl.setAttribute("x1",c.X[i]);xl.setAttribute("x2",c.X[i]);dt.setAttribute("cx",c.X[i]);dt.setAttribute("cy",c.Y[i]);root._show(e,c.tips[i])};
+ const lv=()=>{xl.style.display="none";dt.style.display="none";root._hide()};
+ ["pointerenter","pointermove","pointerdown"].forEach(ev=>ov.addEventListener(ev,mv));ov.addEventListener("pointerleave",lv)}
+function tbl(h,rows){return`<details class="dtl"><summary>View as table</summary><div class="tw"><table class="tb"><tr>${h.map((x,i)=>`<th class="${i?"r":""}">${esc(x)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i?"r":""}">${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div></details>`}
+function dayAgg(){const by={};L().pnl.forEach(p=>{by[p.date]=(by[p.date]||0)+num(p.pnl)});return Object.keys(by).sort().map(d=>({d,v:by[d]}))}
+function acctSeries(a){const by={};L().pnl.filter(p=>p.acct===a.id).forEach(p=>{by[p.date]=(by[p.date]||0)+num(p.pnl)});const ds=Object.keys(by).sort(),size=num(a.size),dd=num(a.maxDD);
+ const fo=pk=>dd>0?(a.ddType==="static"?size-dd:a.ddType==="trail"?pk-dd:Math.min(size,pk-dd)):null;let bal=size,peak=size;const o=[{d:"Start",bal:size,floor:fo(size),pnl:0}];
+ ds.forEach(d=>{bal+=by[d];if(bal>peak)peak=bal;o.push({d,bal,floor:fo(peak),pnl:by[d]})});return o}
+function lCharts(){
+ const l=L();
+ if(!l.pnl.length&&!l.tx.length){$("#lb").innerHTML=`<div class="card"><h2>Charts appear here</h2><p>Log a few trading days and your fees or payouts. Charts and stats build themselves from your entries.</p><div class="row"><button class="btn" id="g1">Log a trading day</button></div></div>`;$("#g1").onclick=()=>{lt=l.accts.length?"pnl":"accts";ledEdit="new";ledger()};return}
+ const bw=$("#lb").clientWidth;lastCW=bw;const W=Math.max(250,Math.min(Math.floor(bw)-38,700)),H=230;
+ for(const k in CH)delete CH[k];let h="";
+ const D=dayAgg();
+ if(D.length){const w=D.filter(x=>x.v>0),r=D.filter(x=>x.v<0),gw=w.reduce((s,x)=>s+x.v,0),gl=-r.reduce((s,x)=>s+x.v,0),avg=D.reduce((s,x)=>s+x.v,0)/D.length;
+  let st=0,mx=0;D.forEach(x=>{if(x.v<0){st++;mx=Math.max(mx,st)}else st=0});
+  const T=(v,lab,cls)=>`<div class="stat"><b class="${cls||""}">${v}</b><span>${lab}</span></div>`;
+  h+=`<h2 style="margin:4px 0 0">Trading stats</h2><p class="sub" style="margin:2px 0 0">Based on ${D.length} logged trading ${D.length===1?"day":"days"}, all accounts combined.</p><div class="stats s4">
+  ${T(Math.round(w.length/D.length*100)+"%","green days ("+w.length+" of "+D.length+")")}${T(w.length?money0(gw/w.length,true):"–","average green day","pos")}${T(r.length?money0(-gl/r.length,true):"–","average red day","neg")}${T(gl>0?(gw/gl).toFixed(2):(gw>0?"No losses":"–"),"profit factor")}
+  ${T(money0(Math.max(...D.map(x=>x.v)),true),"best day",cc(Math.max(...D.map(x=>x.v))))}${T(money0(Math.min(...D.map(x=>x.v)),true),"worst day",cc(Math.min(...D.map(x=>x.v))))}${T(money0(avg,true),"average day",cc(avg))}${T(mx+(mx===1?" day":" days"),"longest red streak")}</div>`}
+ // 1 balance
+ const withP=l.accts.filter(a=>l.pnl.some(p=>p.acct===a.id));
+ if(withP.length){if(!withP.find(a=>a.id===chAcct))chAcct=withP[0].id;const a=withP.find(x=>x.id===chAcct),sr=acctSeries(a),tg=num(a.target),hasF=sr[0].floor!==null,last=sr[sr.length-1];
+  const ser=[{name:"Balance",color:"var(--s1)",pts:sr.map(x=>x.bal),area:true,end:money0(last.bal)}];if(hasF)ser.push({name:"Drawdown floor",color:"var(--loss)",pts:sr.map(x=>x.floor),step:true});
+  const hl=tg>0?[{y:num(a.size)+tg,color:"var(--gain)",label:"Profit target "+money0(num(a.size)+tg)}]:[];
+  h+=`<div class="card"><h2>Account balance and drawdown floor</h2><p class="sub" style="margin:2px 0 0">End-of-day balances. Intraday trailing drawdown can be tighter than this floor.</p>
+  <select class="cs" id="cs" aria-label="Account">${withP.map(x=>`<option value="${x.id}" ${x.id===chAcct?"selected":""}>${esc(aN(x.id))}</option>`).join("")}</select>
+  <div class="lg"><span><i class="ln2" style="background:var(--s1)"></i>Balance</span>${hasF?`<span><i class="ln2" style="background:var(--loss)"></i>Drawdown floor</span>`:""}${tg>0?`<span><i class="ln2" style="background:var(--gain)"></i>Profit target</span>`:""}</div>
+  ${lineChart("bal",W,H,ser,{labels:sr.map(x=>fmtD(x.d)),hl,aria:"Balance of "+aN(a.id)+" ending at "+money(last.bal),tips:sr.map(x=>fmtD(x.d)+"\nBalance "+money(x.bal)+(x.d==="Start"?"":"\nDay "+money(x.pnl,true))+(x.floor!==null?"\nFloor "+money(x.floor):""))})}
+  ${tbl(["Date","Balance","Day","Floor"],sr.map(x=>[fmtD(x.d),money(x.bal),money(x.pnl,true),x.floor===null?"–":money(x.floor)]))}</div>`}
+ // 2 daily pnl
+ if(D.length){const R=D.slice(-30);
+  h+=`<div class="card"><h2>Daily trading P&amp;L</h2><p class="sub" style="margin:2px 0 0">${D.length>30?"Last 30 trading days":"All logged trading days"}, all accounts. Profit sits above zero, loss below.</p>
+  ${barChart("day",W,H,R.map(x=>({label:fmtD(x.d),tip:fmtD(x.d)+"\n"+money(x.v,true),bars:[{v:x.v,color:x.v>=0?"var(--gain)":"var(--loss)"}]})),{aria:"Daily trading P&L for "+R.length+" days"})}
+  ${tbl(["Date","P&L"],R.map(x=>[fmtD(x.d),money(x.v,true)]))}</div>`}
+ // 3 monthly cash
+ const M={};l.tx.forEach(t=>{const k=String(t.date).slice(0,7),m=M[k]||(M[k]={k,pay:0,cost:0}),a=num(t.amount);if(t.type==="payout")m.pay+=a;else if(t.type==="refund")m.cost-=a;else m.cost+=a});
+ const MR=Object.values(M).sort((a,b)=>a.k.localeCompare(b.k)).slice(-6);
+ if(MR.length){h+=`<div class="card"><h2>Paid out and costs by month</h2><p class="sub" style="margin:2px 0 0">${MR.length>=6?"Last 6 months with entries.":"All months with entries."}</p>
+  <div class="lg"><span><i style="background:var(--s1)"></i>Paid out</span><span><i style="background:var(--s2)"></i>Costs</span></div>
+  ${barChart("mon",W,H,MR.map(m=>({label:mlabel(m.k).replace(" 20"," ’"),tip:mlabel(m.k)+"\nPaid out "+money(m.pay)+"\nCosts "+money(m.cost)+"\nNet "+money(m.pay-m.cost,true),bars:[{v:m.pay,color:"var(--s1)"},{v:m.cost,color:"var(--s2)"}]})),{aria:"Payouts and costs by month"})}
+  ${tbl(["Month","Paid out","Costs","Net"],MR.map(m=>[mlabel(m.k),money(m.pay),money(m.cost),money(m.pay-m.cost,true)]))}</div>`}
+ // 4 cumulative cash
+ if(l.tx.length){const ev=[...l.tx].sort((a,b)=>String(a.date).localeCompare(String(b.date)));let run=0;const pts=ev.map(t=>{run+=tType(t.type)[3]*num(t.amount);return{d:t.date,v:run,t}});
+  const lastV=pts[pts.length-1].v;
+  h+=`<div class="card"><h2>Net cash over time</h2><p class="sub" style="margin:2px 0 0">Payouts and refunds minus fees. Above zero means the ledger is in profit. Now ${money(lastV,true)}.</p>
+  ${lineChart("cash",W,H,[{name:"Net cash",color:"var(--s1)",pts:pts.map(x=>x.v),area:true,end:money0(lastV,true)}],{labels:pts.map(x=>fmtD(x.d)),zero:true,aria:"Cumulative net cash ending at "+money(lastV,true),tips:pts.map(x=>fmtD(x.d)+"\n"+tType(x.t.type)[1]+" "+money(tType(x.t.type)[3]*num(x.t.amount),true)+"\nRunning net "+money(x.v,true))})}
+  ${tbl(["Date","Entry","Running net"],pts.map(x=>[fmtD(x.d),tType(x.t.type)[1]+" "+money(tType(x.t.type)[3]*num(x.t.amount),true),money(x.v,true)]))}</div>`}
+ // 5 firms
+ const F={};l.accts.forEach(a=>{F[a.firm||"Other"]=F[a.firm||"Other"]||{n:a.firm||"Other",pay:0,cost:0}});
+ l.tx.forEach(t=>{const a=t.acct?l.accts.find(x=>x.id===t.acct):null,nm=a?a.firm:(t.firm||"Other"),f=F[nm]||(F[nm]={n:nm,pay:0,cost:0}),m=num(t.amount);if(t.type==="payout")f.pay+=m;else if(t.type==="refund")f.cost-=m;else f.cost+=m});
+ const FR=Object.values(F).map(f=>({label:f.n,v:f.pay-f.cost,tip:f.n+"\nPaid out "+money(f.pay)+"\nCosts "+money(f.cost)+"\nNet "+money(f.pay-f.cost,true)})).sort((a,b)=>b.v-a.v).slice(0,8);
+ if(FR.length&&l.tx.length){h+=`<div class="card"><h2>Net result by firm</h2><p class="sub" style="margin:2px 0 0">Payouts minus costs for each firm.</p>${hBars("firm",W,FR,{aria:"Net result by firm"})}${tbl(["Firm","Net"],FR.map(r=>[r.label,money(r.v,true)]))}</div>`}
+ $("#lb").innerHTML=h;document.querySelectorAll(".cw").forEach(initTip);Object.keys(CH).forEach(bindLine);
+ const sel=$("#cs");if(sel)sel.onchange=()=>{chAcct=sel.value;lCharts()}}
+addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(view==="ledger"&&lt==="charts"&&$("#lb")&&Math.abs($("#lb").clientWidth-lastCW)>2)lCharts()},200)});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest||!e.target.closest(".cw"))document.querySelectorAll(".cw").forEach(r=>r._hide&&r._hide())});
 
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
 if(b.dataset.v==="theme"){setTheme(effTheme()==="dark"?"light":"dark");nav();return}

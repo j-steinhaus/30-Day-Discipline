@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="30-Day Discipline">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>JJ Trades Discipline™ 30-Day Trader Discipline Challenge</title>
+<title>The Discipline Desk™ 30-Day Trader Discipline Challenge</title>
 <style>
 :root{--bg:#f7f4ea;--card:#fff;--ink:#1b1b1b;--mute:#5f5f5f;--navy:#14213d;--gold:#b8962e;--gold2:#7a5c0f;--line:#ddd5bd;--ok:#2f7d4f;--mid:#c58b1b;--bad:#b4443a;--soft:#f1ead2;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1524;--card:#18203a;--ink:#ece8da;--mute:#a7a69b;--navy:#e9dcae;--gold:#d4b04a;--gold2:#d4b04a;--line:#2c3656;--ok:#5fc08a;--mid:#e0a93b;--bad:#e0786d;--soft:#222c4c;color-scheme:dark}}
@@ -111,7 +111,7 @@ input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);bo
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:520px){.rng{grid-template-columns:1fr 34px}.rng input{grid-column:1/-1;grid-row:2}}
 </style><script>try{var t=localStorage.getItem("jj30theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><div class="w">
-<header><div class="brand">JJ Trades Discipline™</div><h1>The 30-Day Trader Discipline Challenge</h1><p class="tag">Process over P&amp;L. Your progress saves on this device.</p><p><button class="btn hide" id="inst">Install the app</button></p>
+<header><div class="brand">The Discipline Desk™</div><h1>The 30-Day Trader Discipline Challenge</h1><p class="tag">Process over P&amp;L. Your progress saves on this device.</p><p><button class="btn hide" id="inst">Install the app</button></p>
 <nav id="nav" aria-label="Sections"></nav></header>
 <main id="app"></main>
 <p class="note" style="margin-top:30px">Educational use only. This is not financial advice. Trading involves substantial risk of loss. Follow your trading plan, personal risk limits and prop-firm rules.</p>
@@ -195,7 +195,7 @@ function rules(){const t=new Date().toDateString();$("#app").innerHTML=`<h2 styl
 $("#mr").onchange=e=>{S.manRead=e.target.checked?t:"";save()}}
 function cert(){const n=doneN();
 if(n<30){$("#app").innerHTML=`<div class="card"><h2>Certificate of completion</h2><p>Complete all 30 days to unlock your certificate. You have finished ${n} so far.</p><div class="bar"><i style="width:${n/30*100}%"></i></div><button class="btn" data-v="journey">Back to the journey</button></div>`;return}
-$("#app").innerHTML=`<div class="cert"><div class="brand">JJ Trades Discipline™</div><h2 style="font-size:2rem;margin:10px 0">Certificate of Completion</h2><p class="sans" style="color:var(--gold2);font-weight:600">30-Day Trader Discipline Challenge</p><p style="font-size:1.1rem">I, <b>${esc(S.name||"______________")}</b>, completed the 30-Day Trader Discipline Challenge. I measured myself by process, not P&amp;L.</p><p style="font:italic bold 1.5rem Georgia,serif;color:var(--navy)">My process is my edge.</p><p class="sans" style="color:var(--mute)">Average discipline score: ${avg()} out of 10</p></div>`}
+$("#app").innerHTML=`<div class="cert"><div class="brand">The Discipline Desk™</div><h2 style="font-size:2rem;margin:10px 0">Certificate of Completion</h2><p class="sans" style="color:var(--gold2);font-weight:600">30-Day Trader Discipline Challenge</p><p style="font-size:1.1rem">I, <b>${esc(S.name||"______________")}</b>, completed the 30-Day Trader Discipline Challenge. I measured myself by process, not P&amp;L.</p><p style="font:italic bold 1.5rem Georgia,serif;color:var(--navy)">My process is my edge.</p><p class="sans" style="color:var(--mute)">Average discipline score: ${avg()} out of 10</p></div>`}
 /* ===== PROP-FIRM LEDGER ===== */
 const L=()=>S.led||(S.led={accts:[],tx:[],pnl:[]});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
